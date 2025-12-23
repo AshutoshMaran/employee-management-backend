@@ -15,10 +15,22 @@ const addAdmin = async (req, res) => {
       dateOfJoining,
       education,
       address,
-      addressProof,
-      educationCert,
     } = req.body;
 
+    console.log(req.files);
+
+    const getRelativePath = (fullPath) => {
+      if (!fullPath) return null;
+      const normalized = fullPath.replace(/\\/g, "/"); 
+      const idx = normalized.indexOf("uploads/");
+      if (idx !== -1) return normalized.substring(idx);
+      return normalized; 
+    };
+
+    const addressProof = getRelativePath(req.files["addressProof"]?.[0]?.path);
+    const  educationCert = getRelativePath(
+      req.files["educationCert"]?.[0]?.path
+    );
 
     const existingAdmin = await Admin.findOne({ adminEmail });
     if (existingAdmin) {
